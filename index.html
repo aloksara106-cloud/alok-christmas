@@ -687,5 +687,63 @@ document.getElementById("manageGalleryBtn")
   list.scrollIntoView({behavior:"smooth"});
 };
 </script>
+ <div class="adminStat" id="userCountBox" hidden>
+  👥 Total Users
+  <h1 id="totalUsers">0</h1>
+</div>
+
+<script type="module">
+import {getApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {getAuth,onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {getDatabase,ref,set,onValue} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const app=getApp();
+const auth=getAuth(app);
+
+const db=getDatabase(app,
+"https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app/");
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+
+const box=document.getElementById("userCountBox");
+const count=document.getElementById("totalUsers");
+
+document.getElementById("totalPhotos")
+.parentElement.after(box);
+
+let stop=null;
+
+onAuthStateChanged(auth,async user=>{
+  if(stop)stop();
+  stop=null;
+  box.hidden=true;
+  count.textContent="0";
+
+  if(!user)return;
+
+  try{
+    await set(ref(db,"users/"+user.uid),true);
+
+    if(auth.currentUser?.uid!==user.uid)return;
+
+    if(user.uid===adminUID){
+      box.hidden=false;
+
+      stop=onValue(ref(db,"users"),snap=>{
+        count.textContent=snap.size;
+      },error=>{
+        count.textContent="Error";
+      });
+    }
+  }catch(error){
+    console.error(error);
+  }
+});
+</script>
 </body>
 </html>
