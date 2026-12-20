@@ -526,9 +526,9 @@ onAuthStateChanged(auth,user=>{
     snapshot.forEach(item=>{
       const data=item.val();
 
-      if(typeof data.image!=="string" ||
-      !data.image.startsWith("data:image/jpeg;base64,"))
-      return;
+      if (!data || typeof data.image !== "string" ||
+    !/^data:image\/(jpeg|png|webp);base64,/.test(data.image))
+  return;
 
       const box=document.createElement("div");
       box.className="galleryPhoto";
