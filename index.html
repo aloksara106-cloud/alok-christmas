@@ -741,7 +741,10 @@ document.getElementById("closeAdmin")
 
 document.getElementById("adminUploadBtn")
 .onclick=()=>{
-  document.getElementById("galleryFiles").click();
+  window.appOpen("gallery");
+  const input=document.getElementById("galleryFiles");
+  input.value="";
+  input.click();
 };
 
 document.getElementById("manageGalleryBtn")
