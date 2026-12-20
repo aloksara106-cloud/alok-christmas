@@ -373,5 +373,210 @@ document.addEventListener("click", function(e) {
   } catch(err) {}
 });
 </script>
+ <style>
+#privateGallery[hidden],
+#galleryAdmin[hidden] {
+  display:none !important;
+}
+#galleryList {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.galleryPhoto {
+  background:#052e16;
+  border:1px solid gold;
+  border-radius:15px;
+  padding:8px;
+  overflow:hidden;
+}
+.galleryPhoto img {
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:10px;
+}
+.galleryPhoto button,
+.galleryPhoto a {
+  font-size:13px;
+  padding:9px;
+  margin:4px;
+}
+</style>
+
+<div class="card" id="privateGallery" hidden>
+<h2>📸 Christmas Photo Gallery</h2>
+<p>Find your photo and download ❤️</p>
+
+<div id="galleryAdmin" hidden>
+<h3>👑 Admin Upload</h3>
+<input type="file" id="galleryFiles"
+accept="image/*" multiple>
+<button id="uploadGallery">Upload Photos</button>
+</div>
+
+<p id="galleryStatus"></p>
+<div id="galleryList"></div>
+</div>
+
+<script type="module">
+import { getApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { getAuth, onAuthStateChanged } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+getDatabase, ref, push, set, onValue, remove
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+
+const app=getApp();
+const auth=getAuth(app);
+
+const db=getDatabase(app,
+"https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app/");
+
+const gallery=ref(db,"gallery");
+const panel=document.getElementById("privateGallery");
+const admin=document.getElementById("galleryAdmin");
+const list=document.getElementById("galleryList");
+const msg=document.getElementById("galleryStatus");
+const upload=document.getElementById("uploadGallery");
+
+let unsubscribe=null;
+
+onAuthStateChanged(auth,user=>{
+  if(unsubscribe) unsubscribe();
+  unsubscribe=null;
+  list.replaceChildren();
+  msg.textContent="";
+  panel.hidden=true;
+  admin.hidden=true;
+
+  if(!user)return;
+
+  panel.hidden=false;
+  admin.hidden=user.uid!==adminUID;
+
+  unsubscribe=onValue(gallery,snapshot=>{
+    list.replaceChildren();
+    msg.textContent=snapshot.exists()
+      ?"":"No photos uploaded yet";
+
+    snapshot.forEach(item=>{
+      const data=item.val();
+
+      if(typeof data.image!=="string" ||
+      !data.image.startsWith("data:image/jpeg;base64,"))
+      return;
+
+      const box=document.createElement("div");
+      box.className="galleryPhoto";
+
+      const img=document.createElement("img");
+      img.src=data.image;
+      img.loading="lazy";
+      img.alt=data.name;
+      box.appendChild(img);
+
+      const a=document.createElement("a");
+      a.className="download";
+      a.textContent="⬇ Download";
+      a.href=data.image;
+      a.download=data.name;
+      box.appendChild(a);
+
+      if(user.uid===adminUID){
+        const del=document.createElement("button");
+        del.textContent="Delete";
+        del.onclick=async()=>{
+          if(confirm("Delete this photo?")){
+            try{
+              await remove(ref(db,"gallery/"+item.key));
+            }catch(e){
+              msg.textContent=e.message;
+            }
+          }
+        };
+        box.appendChild(del);
+      }
+
+      list.prepend(box);
+    });
+  },error=>{
+    list.replaceChildren();
+    msg.textContent=error.message;
+  });
+});
+
+async function compressPhoto(file){
+  const url=URL.createObjectURL(file);
+
+  try{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+
+    const c=document.createElement("canvas");
+    let scale=Math.min(1,1000/Math.max(
+      img.width,img.height));
+
+    for(let i=0;i<8;i++){
+      c.width=Math.max(1,Math.round(img.width*scale));
+      c.height=Math.max(1,Math.round(img.height*scale));
+
+      const ctx=c.getContext("2d");
+      ctx.fillStyle="white";
+      ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(img,0,0,c.width,c.height);
+
+      const image=c.toDataURL("image/jpeg",0.7);
+
+      if(image.length<=480000)return image;
+      scale*=0.75;
+    }
+
+    throw new Error("Photo too large");
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+upload.onclick=async()=>{
+  if(auth.currentUser?.uid!==adminUID)return;
+
+  const input=document.getElementById("galleryFiles");
+  const files=Array.from(input.files);
+
+  if(!files.length){
+    alert("Select photos first");
+    return;
+  }
+
+  upload.disabled=true;
+
+  try{
+    for(let i=0;i<files.length;i++){
+      msg.textContent="Uploading "+(i+1)+"/"+files.length;
+
+      const image=await compressPhoto(files[i]);
+      const name=files[i].name
+      .replace(/\.[^.]+$/,"").slice(0,140)+".jpg";
+
+      await set(push(gallery),{image,name});
+    }
+
+    input.value="";
+    msg.textContent="Photos uploaded successfully ❤️";
+  }catch(e){
+    msg.textContent="Upload error: "+e.message;
+  }finally{
+    upload.disabled=false;
+  }
+};
+</script>
 </body>
 </html>
