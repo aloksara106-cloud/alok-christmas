@@ -307,5 +307,71 @@ p.style.visibility=p.style.visibility==='visible'?'hidden':'visible';
 ">
 🎵 Music
 </button>
+ <style>
+.giftSpark {
+  position:fixed;
+  pointer-events:none;
+  z-index:99999;
+  font-size:24px;
+  animation:giftBlast 1.8s ease-out forwards;
+}
+@keyframes giftBlast {
+  0% {
+    transform:translate(0,0) scale(0.5);
+    opacity:1;
+  }
+  100% {
+    transform:translate(var(--x),var(--y))
+    rotate(360deg) scale(1.4);
+    opacity:0;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("button");
+  if (!btn || !/open gift/i.test(btn.textContent)) return;
+
+  const icons = ["🎉","✨","⭐","🎊","❤️","❄️"];
+  const r = btn.getBoundingClientRect();
+
+  for(let i=0;i<70;i++){
+    const s=document.createElement("span");
+    s.className="giftSpark";
+    s.textContent=icons[i%icons.length];
+    s.style.left=(r.left+r.width/2)+"px";
+    s.style.top=(r.top+r.height/2)+"px";
+    s.style.setProperty("--x",
+      (Math.random()*700-350)+"px");
+    s.style.setProperty("--y",
+      (Math.random()*700-350)+"px");
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1800);
+  }
+
+  try {
+    const AC=window.AudioContext ||
+      window.webkitAudioContext;
+    const ctx=new AC();
+    [523.25,659.25,783.99,1046.5]
+    .forEach((f,i)=>{
+      const o=ctx.createOscillator();
+      const g=ctx.createGain();
+      const t=ctx.currentTime+i*0.13;
+      o.type="sine";
+      o.frequency.value=f;
+      g.gain.setValueAtTime(0.08,t);
+      g.gain.exponentialRampToValueAtTime(
+        0.001,t+0.6);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t+0.6);
+    });
+    setTimeout(()=>ctx.close(),1500);
+  } catch(err) {}
+});
+</script>
 </body>
 </html>
