@@ -235,7 +235,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+import { getDatabase as getLiveDatabase, ref as liveRef, onValue as liveOnValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
+const liveDB = getLiveDatabase(app, "https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app");
 const login = document.getElementById("googleLogin");
 const logout = document.getElementById("googleLogout");
 const status = document.getElementById("loginStatus");
