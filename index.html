@@ -578,5 +578,114 @@ upload.onclick=async()=>{
   }
 };
 </script>
+ <style>
+#alokAdmin[hidden],
+#adminControls[hidden] {
+  display:none !important;
+}
+#alokAdmin {
+  background:#092c20;
+  border:2px solid gold;
+  box-shadow:0 0 15px #ffd70055;
+}
+#adminControls h1 {
+  font-size:38px;
+  color:gold;
+}
+.adminStat {
+  background:#ffffff15;
+  border:1px solid gold;
+  border-radius:15px;
+  padding:15px;
+  margin:10px;
+}
+</style>
+
+<div class="card" id="alokAdmin" hidden>
+<h2 style="color:gold">
+👑 Alok Admin Panel
+</h2>
+
+<p>Welcome, Admin Alok ❤️</p>
+
+<button id="openAdmin">
+Open Admin Panel
+</button>
+
+<div id="adminControls" hidden>
+
+<div class="adminStat">
+📸 Total Photos
+<h1 id="totalPhotos">0</h1>
+</div>
+
+<button id="adminUploadBtn">
+📤 Upload Photos
+</button>
+
+<button id="manageGalleryBtn">
+🖼️ Manage Gallery
+</button>
+
+<button id="closeAdmin">
+🔒 Close Admin Panel
+</button>
+
+</div>
+</div>
+
+<script type="module">
+import {getApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {getAuth,onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const auth=getAuth(getApp());
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+
+const panel=document.getElementById("alokAdmin");
+const controls=document.getElementById("adminControls");
+const list=document.getElementById("galleryList");
+
+document.getElementById("christmasLogin")
+.after(panel);
+
+onAuthStateChanged(auth,user=>{
+  panel.hidden=user?.uid!==adminUID;
+  controls.hidden=true;
+});
+
+function updateCount(){
+  document.getElementById("totalPhotos")
+  .textContent=list.children.length;
+}
+
+new MutationObserver(updateCount)
+.observe(list,{childList:true});
+
+document.getElementById("openAdmin")
+.onclick=()=>{
+  controls.hidden=false;
+  updateCount();
+};
+
+document.getElementById("closeAdmin")
+.onclick=()=>{
+  controls.hidden=true;
+};
+
+document.getElementById("adminUploadBtn")
+.onclick=()=>{
+  document.getElementById("galleryAdmin")
+  .scrollIntoView({behavior:"smooth"});
+};
+
+document.getElementById("manageGalleryBtn")
+.onclick=()=>{
+  list.scrollIntoView({behavior:"smooth"});
+};
+</script>
 </body>
 </html>
