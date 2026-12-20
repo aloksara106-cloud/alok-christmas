@@ -1404,6 +1404,71 @@ updateClock();
 setInterval(updateClock,1000);
 })();
 </script>
+<style>
+#installAppBtn{
+  background:linear-gradient(45deg,#ffd700,#ff9800);
+  color:#08291b;
+  font-weight:bold;
+  border:2px solid white;
+  border-radius:15px;
+  padding:15px 25px;
+  box-shadow:0 0 15px #ffd70070;
+  margin:15px auto;
+}
+</style>
 
+<button id="installAppBtn">
+📲 Install Alok Christmas App
+</button>
+
+<script>
+(function(){
+
+if(!document.querySelector('link[rel="manifest"]')){
+  const link=document.createElement("link");
+  link.rel="manifest";
+  link.href="./manifest.json";
+  document.head.appendChild(link);
+}
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js")
+  .catch(console.error);
+}
+
+let installPrompt=null;
+const btn=document.getElementById("installAppBtn");
+
+const hero=document.querySelector(".appHero");
+if(hero) hero.appendChild(btn);
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  installPrompt=e;
+});
+
+btn.onclick=async()=>{
+  if(installPrompt){
+    await installPrompt.prompt();
+    const result=await installPrompt.userChoice;
+    installPrompt=null;
+    if(result.outcome==="accepted"){
+      btn.hidden=true;
+    }
+  }else{
+    alert("Chrome ke 3 dots menu me Install app ya Add to Home screen select karein.");
+  }
+};
+
+window.addEventListener("appinstalled",()=>{
+  btn.hidden=true;
+});
+
+if(window.matchMedia("(display-mode: standalone)").matches){
+  btn.hidden=true;
+}
+
+})();
+</script>
 </body>
 </html>
