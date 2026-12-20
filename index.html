@@ -238,6 +238,51 @@ const provider = new GoogleAuthProvider();
 import { getDatabase as getLiveDatabase, ref as liveRef, onValue as liveOnValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
 const liveDB = getLiveDatabase(app, "https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app");
+ const liveAudio = new Audio("./christmas.mp3");
+liveAudio.loop = true;
+
+const musicPermission = document.createElement("button");
+musicPermission.textContent = "🎵 Enable Christmas Live Music";
+musicPermission.style.cssText = "padding:12px;background:gold;color:black;border:0;border-radius:12px;margin:10px;";
+
+document.body.appendChild(musicPermission);
+
+let musicEnabled = false;
+let liveMusicOn = false;
+let musicUnsubscribe = null;
+
+musicPermission.onclick = async () => {
+  try {
+    await liveAudio.play();
+    musicEnabled = true;
+    if (!liveMusicOn) liveAudio.pause();
+    musicPermission.textContent = "🔔 Live Music Enabled";
+  } catch (e) {
+    alert("Music enable nahi hua.");
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  if (musicUnsubscribe) musicUnsubscribe();
+  liveMusicOn = false;
+  liveAudio.pause();
+  musicPermission.hidden = !user;
+
+  if (!user) return;
+
+  musicUnsubscribe = liveOnValue(
+    liveRef(liveDB, "liveMusic"),
+    snapshot => {
+      liveMusicOn = snapshot.val() === true;
+
+      if (liveMusicOn && musicEnabled) {
+        liveAudio.play().catch(console.error);
+      } else {
+        liveAudio.pause();
+      }
+    }
+  );
+});
 const login = document.getElementById("googleLogin");
 const logout = document.getElementById("googleLogout");
 const status = document.getElementById("loginStatus");
