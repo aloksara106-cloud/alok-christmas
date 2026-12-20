@@ -745,5 +745,294 @@ onAuthStateChanged(auth,async user=>{
   }
 });
 </script>
+ <style>
+#announcementBox {
+  background:#123b25;
+  border:2px solid gold;
+  border-radius:18px;
+  padding:18px;
+  margin:16px;
+  color:white;
+  box-shadow:0 0 12px #ffd70055;
+}
+#announcementInput {
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  font-size:16px;
+}
+</style>
+
+<div id="announcementBox" hidden>
+  <h2>📢 Christmas Announcement</h2>
+  <p id="announcementText"></p>
+</div>
+
+<div class="card" id="announcementAdmin" hidden>
+  <h2>👑 Manage Announcement</h2>
+  <textarea id="announcementInput"
+    rows="4" maxlength="500"
+    placeholder="Write your announcement">
+  </textarea>
+  <button id="publishNotice">
+    📢 Publish / Edit
+  </button>
+  <button id="removeNotice">
+    🗑️ Remove
+  </button>
+  <p id="noticeStatus"></p>
+</div>
+
+<script type="module">
+import {getApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {getAuth,onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {getDatabase,ref,set,remove,onValue} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const auth=getAuth(getApp());
+
+const db=getDatabase(getApp(),
+"https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app/");
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+const notice=ref(db,"announcement");
+
+const box=document.getElementById("announcementBox");
+const panel=document.getElementById("announcementAdmin");
+const input=document.getElementById("announcementInput");
+const text=document.getElementById("announcementText");
+const status=document.getElementById("noticeStatus");
+
+document.querySelector("header").after(box);
+
+let stop=null;
+
+onAuthStateChanged(auth,user=>{
+  if(stop)stop();
+  stop=null;
+  box.hidden=true;
+  text.textContent="";
+  input.value="";
+  panel.hidden=true;
+
+  if(!user)return;
+
+  panel.hidden=user.uid!==adminUID;
+
+  stop=onValue(notice,snap=>{
+    const value=snap.val();
+    const message=typeof value==="string"
+      ? value : "";
+    text.textContent=message;
+    box.hidden=!message;
+    if(user.uid===adminUID){
+      input.value=message;
+    }
+  },error=>{
+    status.textContent=error.message;
+  });
+});
+
+document.getElementById("publishNotice")
+.onclick=async()=>{
+  if(auth.currentUser?.uid!==adminUID)return;
+  const message=input.value.trim();
+  if(!message)return;
+  try{
+    await set(notice,message);
+    status.textContent="Published successfully ❤️";
+  }catch(e){
+    status.textContent=e.message;
+  }
+};
+
+document.getElementById("removeNotice")
+.onclick=async()=>{
+  if(auth.currentUser?.uid!==adminUID)return;
+  try{
+    await remove(notice);
+    input.value="";
+    status.textContent="Announcement removed";
+  }catch(e){
+    status.textContent=e.message;
+  }
+};
+</script>
+ <style>
+#wishesWall {
+  border:2px solid gold;
+  margin-bottom:90px;
+}
+#wishInput {
+  width:100%;
+  padding:15px;
+  border-radius:12px;
+  font-size:16px;
+}
+.wishCard {
+  background:#ffffff15;
+  border:1px solid #ffd70080;
+  border-radius:15px;
+  padding:15px;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+.wishCard h3 {
+  color:gold;
+}
+</style>
+
+<div class="card" id="wishesWall">
+  <h2>🎄 Christmas Wishes Wall</h2>
+  <p>Spread happiness and love ❤️</p>
+
+  <p id="wishLogin">
+    Please login to send wishes
+  </p>
+
+  <div id="wishForm" hidden>
+    <textarea id="wishInput"
+      rows="3" maxlength="300"
+      placeholder="Write your Christmas wish..."></textarea>
+    <button id="sendWish">
+      💌 Send Wish
+    </button>
+  </div>
+
+  <p id="wishStatus"></p>
+  <div id="wishList"></div>
+</div>
+
+<script type="module">
+import {getApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {getAuth,onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getDatabase,ref,push,set,remove,
+  onValue,query,limitToLast
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const auth=getAuth(getApp());
+
+const db=getDatabase(getApp(),
+"https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app/");
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+
+const wishes=ref(db,"wishes");
+const form=document.getElementById("wishForm");
+const list=document.getElementById("wishList");
+const input=document.getElementById("wishInput");
+const status=document.getElementById("wishStatus");
+const send=document.getElementById("sendWish");
+
+let stop=null;
+
+onAuthStateChanged(auth,user=>{
+  if(stop)stop();
+  stop=null;
+  list.replaceChildren();
+  status.textContent="";
+  input.value="";
+  form.hidden=!user;
+
+  document.getElementById("wishLogin")
+    .hidden=!!user;
+
+  if(!user)return;
+
+  stop=onValue(
+    query(wishes,limitToLast(50)),snap=>{
+    list.replaceChildren();
+
+    const items=[];
+    snap.forEach(child=>{
+      items.push({
+        key:child.key,
+        ...child.val()
+      });
+    });
+
+    if(!items.length){
+      list.textContent="No wishes yet. Be the first! 🎄";
+    }
+
+    items.reverse().forEach(w=>{
+      const card=document.createElement("div");
+      card.className="wishCard";
+
+      const name=document.createElement("h3");
+      name.textContent="👤 "+w.name;
+
+      const message=document.createElement("p");
+      message.textContent=w.message;
+
+      card.append(name,message);
+
+      if(user.uid===adminUID){
+        const del=document.createElement("button");
+        del.textContent="🗑️ Delete";
+        del.onclick=async()=>{
+          if(!confirm("Delete this wish?"))return;
+          try{
+            await remove(ref(db,"wishes/"+w.key));
+          }catch(e){
+            status.textContent=e.message;
+          }
+        };
+        card.appendChild(del);
+      }
+
+      list.appendChild(card);
+    });
+  },error=>{
+    status.textContent=error.message;
+  });
+});
+
+send.onclick=async()=>{
+  const user=auth.currentUser;
+  if(!user)return;
+
+  const message=input.value.trim();
+
+  if(!message){
+    status.textContent="Please write your wish";
+    return;
+  }
+
+  send.disabled=true;
+
+  try{
+    const token=await user.getIdTokenResult();
+    const name=token.claims.name;
+
+    if(typeof name!=="string"){
+      throw new Error("Google profile name unavailable");
+    }
+
+    await set(push(wishes),{
+      uid:user.uid,
+      name:name,
+      message:message
+    });
+
+    input.value="";
+    status.textContent="Wish sent successfully ❤️";
+  }catch(e){
+    status.textContent=e.message;
+  }finally{
+    send.disabled=false;
+  }
+};
+</script>
 </body>
 </html>
