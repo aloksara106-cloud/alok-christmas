@@ -189,5 +189,78 @@ for(let i=0;i<30;i++){
  document.body.appendChild(snow);
 }
 </script>
+ <div class="card" id="christmasLogin">
+  <h2>🎅 Christmas Login</h2>
+  <button id="googleLogin" disabled>
+    Login with Google
+  </button>
+  <p id="loginStatus"></p>
+  <img id="userPhoto" width="90"
+       style="border-radius:50%" hidden>
+  <button id="googleLogout" hidden>
+    Logout
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDuYNjmtbTu80287G2x4GJR0ypNYtnL2v0",
+  authDomain: "alok-christmas.firebaseapp.com",
+  projectId: "alok-christmas",
+  storageBucket: "alok-christmas.firebasestorage.app",
+  messagingSenderId: "653164060518",
+  appId: "1:653164060518:web:ff9399ce9166f1c84bb2a7"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+const login = document.getElementById("googleLogin");
+const logout = document.getElementById("googleLogout");
+const status = document.getElementById("loginStatus");
+const photo = document.getElementById("userPhoto");
+
+document.body.prepend(
+  document.getElementById("christmasLogin")
+);
+
+login.disabled = false;
+
+login.onclick = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    status.textContent = error.message;
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  login.hidden = !!user;
+  logout.hidden = !user;
+  photo.hidden = !user?.photoURL;
+
+  if (user) {
+    status.textContent =
+      "🎄 Merry Christmas, " + user.displayName;
+    if (user.photoURL) photo.src = user.photoURL;
+  } else {
+    status.textContent = "Please login";
+    photo.removeAttribute("src");
+  }
+});
+
+logout.onclick = () => signOut(auth);
+</script>
 </body>
 </html>
