@@ -1536,5 +1536,255 @@ if(window.matchMedia("(display-mode: standalone)").matches){
 
 })();
 </script>
+ <style>
+#galleryV2Panel {
+  background:#08291b;
+  border:2px solid gold;
+  border-radius:20px;
+  padding:15px;
+  margin:15px;
+}
+#v2List {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#v2List img {
+  width:100%;
+  border-radius:12px;
+}
+#v2List a {
+  display:block;
+  color:gold;
+  padding:10px;
+}
+#v2Status {
+  color:gold;
+  overflow-wrap:anywhere;
+}
+</style>
+
+<section id="galleryV2Panel" hidden>
+  <h2>📸 New Photo Gallery</h2>
+  <button id="v2Back">🏠 Back to Home</button>
+
+  <div id="v2Admin" hidden>
+    <input type="file" id="v2Files"
+      accept="image/*" multiple>
+    <button id="v2Upload">
+      📤 Upload Photos
+    </button>
+  </div>
+
+  <p id="v2Status">Please login first</p>
+  <div id="v2List"></div>
+</section>
+
+<script type="module">
+import {getApp} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {getAuth,onAuthStateChanged} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {getDatabase,ref,push,set,onValue,remove} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const auth=getAuth(getApp());
+
+const db=getDatabase(getApp(),
+"https://alok-christmas-default-rtdb.asia-southeast1.firebasedatabase.app/");
+
+const adminUID="RNZk8Vxb7ugoVSDbYrfCoQ5LUk03";
+const gallery=ref(db,"galleryV2");
+
+const panel=document.getElementById("galleryV2Panel");
+const admin=document.getElementById("v2Admin");
+const input=document.getElementById("v2Files");
+const upload=document.getElementById("v2Upload");
+const status=document.getElementById("v2Status");
+const list=document.getElementById("v2List");
+
+const tile=document.createElement("button");
+tile.className="appTile";
+tile.textContent="📸 New Gallery V2";
+document.getElementById("appGrid").appendChild(tile);
+
+tile.onclick=()=>{
+  if(!auth.currentUser){
+    alert("Please login first");
+    window.appOpen("profile");
+    return;
+  }
+  panel.hidden=false;
+  document.getElementById("appHome").hidden=true;
+  panel.scrollIntoView();
+};
+
+document.getElementById("v2Back").onclick=()=>{
+  panel.hidden=true;
+  window.appOpen("home");
+};
+
+const originalOpen=window.appOpen;
+window.appOpen=function(page){
+  panel.hidden=true;
+  return originalOpen(page);
+};
+
+let stop=null;
+
+onAuthStateChanged(auth,user=>{
+  if(stop)stop();
+  stop=null;
+  list.replaceChildren();
+  admin.hidden=user?.uid!==adminUID;
+
+  if(!user){
+    panel.hidden=true;
+    status.textContent="Please login first";
+    return;
+  }
+
+  status.textContent="Loading photos...";
+
+  stop=onValue(gallery,snap=>{
+    list.replaceChildren();
+
+    status.textContent=
+      "Total Photos: "+snap.size;
+
+    snap.forEach(item=>{
+      const data=item.val();
+
+      if(typeof data?.image!=="string" ||
+        !data.image.startsWith("data:image/jpeg;base64,")){
+        return;
+      }
+
+      const box=document.createElement("div");
+      const img=document.createElement("img");
+      img.src=data.image;
+      img.loading="lazy";
+
+      const download=document.createElement("a");
+      download.href=data.image;
+      download.download=data.name;
+      download.textContent="⬇ Download";
+
+      box.append(img,download);
+
+      if(user.uid===adminUID){
+        const del=document.createElement("button");
+        del.textContent="Delete";
+
+        del.onclick=async()=>{
+          if(!confirm("Delete photo?"))return;
+          try{
+            await remove(ref(db,"galleryV2/"+item.key));
+          }catch(e){
+            alert(e.message);
+          }
+        };
+
+        box.appendChild(del);
+      }
+
+      list.prepend(box);
+    });
+
+  },error=>{
+    status.textContent="Gallery error: "+error.message;
+  });
+});
+
+async function makePhoto(file){
+  const url=URL.createObjectURL(file);
+
+  try{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+
+    const canvas=document.createElement("canvas");
+
+    let scale=Math.min(1,
+      1000/Math.max(img.width,img.height));
+
+    for(let i=0;i<8;i++){
+      canvas.width=Math.max(1,
+        Math.round(img.width*scale));
+      canvas.height=Math.max(1,
+        Math.round(img.height*scale));
+
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="white";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,
+        canvas.width,canvas.height);
+
+      const image=canvas.toDataURL("image/jpeg",0.7);
+
+      if(image.length<=480000)return image;
+
+      scale*=0.75;
+    }
+
+    throw new Error("Photo too large");
+
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+input.onchange=()=>{
+  status.textContent=
+    input.files.length+" photos selected";
+};
+
+upload.onclick=async()=>{
+  if(auth.currentUser?.uid!==adminUID){
+    alert("Admin login required");
+    return;
+  }
+
+  const files=Array.from(input.files);
+
+  if(!files.length){
+    alert("Select photos first");
+    return;
+  }
+
+  upload.disabled=true;
+  input.disabled=true;
+
+  let completed=0;
+
+  try{
+    for(const file of files){
+      status.textContent=
+        "Uploading "+(completed+1)+"/"+files.length;
+
+      const image=await makePhoto(file);
+      const name=file.name.slice(0,140)+".jpg";
+
+      await set(push(gallery),{image,name});
+      completed++;
+    }
+
+    input.value="";
+    status.textContent="Upload successful: "+completed;
+    alert("Photos uploaded successfully");
+
+  }catch(e){
+    status.textContent="Upload error: "+e.message;
+    alert("Upload error: "+e.message);
+
+  }finally{
+    upload.disabled=false;
+    input.disabled=false;
+  }
+};
+</script>
 </body>
 </html>
