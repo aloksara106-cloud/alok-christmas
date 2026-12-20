@@ -1313,5 +1313,97 @@ window.addEventListener("load",()=>{
 
 })();
 </script>
+ 
+<style>
+.appHero{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at top,#397348,transparent),
+    linear-gradient(145deg,#031b12,#450a0a);
+  border:2px solid gold;
+  box-shadow:0 0 25px #ffd70050;
+}
+.appHero h1{
+  text-shadow:0 0 15px #ffd700;
+}
+.liveClock{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin:20px 4px 5px;
+}
+.clockBox{
+  background:#0006;
+  border:1px solid gold;
+  border-radius:12px;
+  padding:12px 2px;
+}
+.clockBox strong{
+  display:block;
+  color:gold;
+  font-size:25px;
+}
+.clockBox small{
+  color:white;
+  font-size:11px;
+}
+#clockTitle{
+  color:gold;
+  font-weight:bold;
+}
+</style>
+
+<script>
+(function(){
+const hero=document.querySelector(".appHero");
+if(!hero)return;
+
+const clock=document.createElement("div");
+clock.innerHTML=`
+<p id="clockTitle">🎄 Christmas Countdown</p>
+<div class="liveClock">
+<div class="clockBox">
+<strong id="cdDays">00</strong>
+<small>DAYS</small>
+</div>
+<div class="clockBox">
+<strong id="cdHours">00</strong>
+<small>HOURS</small>
+</div>
+<div class="clockBox">
+<strong id="cdMinutes">00</strong>
+<small>MINUTES</small>
+</div>
+<div class="clockBox">
+<strong id="cdSeconds">00</strong>
+<small>SECONDS</small>
+</div>
+</div>`;
+hero.appendChild(clock);
+
+function updateClock(){
+const target=new Date(2026,11,25);
+const t=Math.max(0,target-new Date());
+const values={
+cdDays:Math.floor(t/86400000),
+cdHours:Math.floor(t/3600000)%24,
+cdMinutes:Math.floor(t/60000)%60,
+cdSeconds:Math.floor(t/1000)%60
+};
+Object.entries(values).forEach(([id,n])=>{
+document.getElementById(id).textContent=
+String(n).padStart(2,"0");
+});
+if(t===0){
+document.getElementById("clockTitle")
+.textContent="🎅 Merry Christmas 2026 ❤️";
+}
+}
+updateClock();
+setInterval(updateClock,1000);
+})();
+</script>
+
 </body>
 </html>
