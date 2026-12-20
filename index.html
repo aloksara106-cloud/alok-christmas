@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alok Christmas</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(150deg,#071c19,#14532d,#450a0a);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ min-height:100vh;
+}
+header{padding:30px 10px}
+h1{color:#ffd700}
+.card{
+ background:#ffffff18;
+ border:1px solid #ffffff40;
+ border-radius:20px;
+ padding:22px;
+ margin:16px;
+}
+button,.download{
+ display:inline-block;
+ background:linear-gradient(45deg,#b91c1c,#ef4444);
+ color:white;
+ padding:14px 22px;
+ border:0;
+ border-radius:14px;
+ font-size:17px;
+ margin:8px;
+ text-decoration:none;
+ cursor:pointer;
+}
+input{max-width:100%;padding:12px}
+canvas{max-width:100%;border-radius:15px}
+.snow{
+ position:fixed;
+ top:-30px;
+ pointer-events:none;
+ animation:fall linear infinite;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
+}
+#gift{font-size:65px}
+#game{
+ position:relative;
+ height:230px;
+ background:#052e16;
+ border-radius:15px;
+ overflow:hidden;
+}
+#target{
+ position:absolute;
+ font-size:40px;
+ padding:0;
+ background:none;
+ margin:0;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:65px">🎅🎄</div>
+<h1>Merry Christmas</h1>
+<p>Welcome to Alok Christmas 2026</p>
+</header>
+
+<div class="card">
+<h2>🎁 Surprise Gift</h2>
+<div id="gift">🎁</div>
+<button onclick="openGift()">Open Gift</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>📸 Christmas Photo Studio</h2>
+<p>Upload your photo</p>
+<input type="file" accept="image/*"
+onchange="loadPhoto(event)">
+<canvas id="photo" hidden></canvas>
+<br>
+<a id="download" class="download"
+hidden download="Christmas-Photo.png"
+style="display:none">Download Photo</a>
+</div>
+
+<div class="card">
+<h2>🎮 Catch The Gift</h2>
+<p>Score: <span id="score">0</span></p>
+<p>Time: <span id="time">30</span>s</p>
+<div id="game">
+<button id="target" hidden
+onclick="catchGift()">🎁</button>
+</div>
+<button onclick="startGame()">Start Game</button>
+</div>
+
+<footer>
+<p>Made with ❤️ by Alok</p>
+</footer>
+
+<script>
+function openGift(){
+ document.getElementById('gift').textContent='🎉';
+ document.getElementById('message').textContent=
+ 'Merry Christmas! Wishing you happiness and love!';
+}
+
+function loadPhoto(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ const img=new Image();
+ img.onload=function(){
+ const c=document.getElementById('photo');
+ c.width=720;
+ c.height=900;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#14532d';
+ ctx.fillRect(0,0,720,900);
+ const s=Math.min(660/img.width,700/img.height);
+ const w=img.width*s,h=img.height*s;
+ ctx.drawImage(img,(720-w)/2,80+(700-h)/2,w,h);
+ ctx.strokeStyle='#ffd700';
+ ctx.lineWidth=15;
+ ctx.strokeRect(12,12,696,876);
+ ctx.fillStyle='#ffd700';
+ ctx.textAlign='center';
+ ctx.font='bold 40px Arial';
+ ctx.fillText('Merry Christmas',360,60);
+ ctx.font='30px Arial';
+ ctx.fillText('Christmas 2026',360,850);
+ c.hidden=false;
+ const a=document.getElementById('download');
+ a.href=c.toDataURL('image/png');
+ a.hidden=false;
+ a.style.display='inline-block';
+ URL.revokeObjectURL(url);
+ };
+ img.src=url;
+}
+
+let score=0,time=30,timer;
+function moveGift(){
+ const g=document.getElementById('game');
+ const t=document.getElementById('target');
+ t.style.left=Math.random()*
+ Math.max(0,g.clientWidth-60)+'px';
+ t.style.top=Math.random()*170+'px';
+}
+function catchGift(){
+ if(time<=0)return;
+ score++;
+ document.getElementById('score').textContent=score;
+ moveGift();
+}
+function startGame(){
+ clearInterval(timer);
+ score=0;
+ time=30;
+ document.getElementById('score').textContent=0;
+ document.getElementById('time').textContent=30;
+ document.getElementById('target').hidden=false;
+ moveGift();
+ timer=setInterval(function(){
+ time--;
+ document.getElementById('time').textContent=time;
+ if(time<=0){
+ clearInterval(timer);
+ document.getElementById('target').hidden=true;
+ alert('Game Over! Your Score: '+score);
+ }
+ },1000);
+}
+for(let i=0;i<30;i++){
+ const snow=document.createElement('div');
+ snow.className='snow';
+ snow.textContent='❄';
+ snow.style.left=Math.random()*100+'vw';
+ snow.style.fontSize=(10+Math.random()*20)+'px';
+ snow.style.animationDuration=(4+Math.random()*8)+'s';
+ snow.style.animationDelay=-Math.random()*10+'s';
+ document.body.appendChild(snow);
+}
+</script>
+</body>
+</html>
