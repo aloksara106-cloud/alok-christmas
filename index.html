@@ -262,29 +262,50 @@ onAuthStateChanged(auth, user => {
 
 logout.onclick = () => signOut(auth);
 </script>
- <div style="
-position:fixed;
-bottom:15px;
-right:10px;
-width:300px;
-max-width:90vw;
-background:#123b25;
-border:2px solid gold;
-border-radius:15px;
-padding:8px;
-z-index:9999;
-box-shadow:0 0 15px gold;
-">
-<div style="color:gold;text-align:center;">
-🎄 Alok Christmas Music 🎄
-</div>
+ <style>
+#musicPanel {
+  position:fixed;
+  bottom:75px;
+  right:10px;
+  width:280px;
+  max-width:85vw;
+  background:#123b25;
+  border:2px solid gold;
+  border-radius:15px;
+  padding:8px;
+  z-index:9999;
+  visibility:hidden;
+}
+#musicToggle {
+  position:fixed;
+  bottom:15px;
+  right:15px;
+  background:#c71925;
+  color:white;
+  border:2px solid gold;
+  border-radius:30px;
+  padding:10px 18px;
+  box-shadow:0 0 10px gold;
+  z-index:10000;
+}
+</style>
+
+<div id="musicPanel">
 <iframe
 src="https://suno.com/embed/41d2a4c9-890f-40ea-921a-7f01738b1718"
 width="100%"
-height="150"
+height="100"
 frameborder="0"
 allow="autoplay; encrypted-media">
 </iframe>
 </div>
+
+<button id="musicToggle"
+onclick="
+let p=document.getElementById('musicPanel');
+p.style.visibility=p.style.visibility==='visible'?'hidden':'visible';
+">
+🎵 Music
+</button>
 </body>
 </html>
