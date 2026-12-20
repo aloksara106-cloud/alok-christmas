@@ -634,12 +634,12 @@ upload.onclick=async()=>{
     upload.disabled=false;
   }
 };
- document.getElementById("galleryFiles")
-.addEventListener("change", () => {
-  if (document.getElementById("galleryFiles").files.length) {
-    upload.click();
+ document.getElementById("galleryFiles").onchange = function () {
+  alert("Selected photos: " + this.files.length);
+  if (this.files.length > 0) {
+    upload.onclick();
   }
-});
+};
 </script>
  <style>
 #alokAdmin[hidden],
