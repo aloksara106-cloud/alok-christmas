@@ -1034,5 +1034,284 @@ send.onclick=async()=>{
   }
 };
 </script>
+ <style>
+[hidden]{
+  display:none!important;
+}
+body{
+  background:linear-gradient(160deg,#031b12,#123b25,#071c19);
+  padding-bottom:100px;
+}
+#appHome{
+  padding:14px;
+}
+.appTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:gold;
+  font-size:21px;
+  font-weight:bold;
+}
+.appHero{
+  margin:18px 0;
+  padding:35px 10px;
+  border:1px solid gold;
+  border-radius:22px;
+  background:radial-gradient(
+    ellipse at top,#397348,#08291b 75%);
+  box-shadow:0 0 20px #ffd70030;
+}
+.appHero h1{
+  font-size:30px;
+  margin:12px 0;
+  color:gold;
+}
+.appGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.appTile{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:145px;
+  margin:0;
+  padding:14px 5px;
+  background:linear-gradient(145deg,#234b35,#09291c);
+  border:1px solid #c8a947;
+  border-radius:18px;
+  color:white;
+  box-shadow:0 4px 12px #0005;
+}
+.appTile span{
+  font-size:40px;
+  margin-bottom:10px;
+}
+.appTile small{
+  color:gold;
+  margin-top:10px;
+}
+.appTile:active{
+  transform:scale(.96);
+}
+#appNav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  background:#08291f;
+  border-top:1px solid gold;
+  z-index:10001;
+  padding:8px 0;
+}
+#appNav button{
+  background:none;
+  margin:0;
+  padding:8px;
+  font-size:13px;
+  color:gold;
+}
+#appNav span{
+  display:block;
+  font-size:24px;
+}
+#appBack{
+  background:#123b25;
+  border:1px solid gold;
+}
+.appPageOff{
+  display:none!important;
+}
+#musicToggle{
+  display:none!important;
+}
+#musicPanel{
+  bottom:85px;
+}
+</style>
+
+<div id="appHome">
+  <div class="appTop">
+    <span>🎄 Alok Christmas</span>
+    <button onclick="appOpen('profile')"
+      style="background:none;padding:5px">
+      ☰
+    </button>
+  </div>
+
+  <div class="appHero">
+    <div style="font-size:75px">🎄🎅🎁</div>
+    <h1>Merry Christmas</h1>
+    <p>Welcome to Christmas 2026</p>
+    <p style="color:gold">✨ Celebrate With Love ✨</p>
+  </div>
+
+  <div class="appGrid" id="appGrid"></div>
+
+  <p style="color:gold;margin:25px">
+    Made with ❤️ by Alok
+  </p>
+</div>
+
+<button id="appBack" hidden
+onclick="appOpen('home')">
+  ← Back to Home
+</button>
+
+<nav id="appNav">
+  <button onclick="appOpen('home')">
+    <span>🏠</span>Home
+  </button>
+  <button onclick="appOpen('gallery')">
+    <span>🖼️</span>Gallery
+  </button>
+  <button onclick="appOpen('gift')">
+    <span>🎁</span>Gift
+  </button>
+  <button onclick="appOpen('profile')">
+    <span>👤</span>Profile
+  </button>
+</nav>
+
+<script>
+(function(){
+
+const home=document.getElementById("appHome");
+const back=document.getElementById("appBack");
+const grid=document.getElementById("appGrid");
+
+document.body.prepend(back);
+document.body.prepend(home);
+
+const tiles=[
+  ["gift","🎁","Surprise Gift"],
+  ["studio","📸","Photo Studio"],
+  ["game","🎮","Play Game"],
+  ["gallery","🖼️","Photo Gallery"],
+  ["wishes","💌","Wishes Wall"],
+  ["notice","📢","Announcement"],
+  ["countdown","⏳","Countdown"],
+  ["music","🎵","Christmas Music"]
+];
+
+tiles.forEach(([key,emoji,name])=>{
+  const b=document.createElement("button");
+  b.className="appTile";
+
+  const icon=document.createElement("span");
+  icon.textContent=emoji;
+
+  const title=document.createElement("strong");
+  title.textContent=name;
+
+  const small=document.createElement("small");
+  small.textContent="Open ›";
+
+  b.append(icon,title,small);
+  b.onclick=()=>appOpen(key);
+  grid.appendChild(b);
+});
+
+function findCard(word){
+  return Array.from(
+    document.querySelectorAll(".card")
+  ).find(c=>{
+    const h=c.querySelector("h2");
+    return h && h.textContent
+      .toLowerCase().includes(word);
+  });
+}
+
+let current="home";
+
+window.appOpen=function(page){
+
+  current=page;
+
+  const pages={
+    gift:document.getElementById("gift")?.closest(".card"),
+    studio:document.getElementById("photo")?.closest(".card"),
+    game:document.getElementById("game")?.closest(".card"),
+    gallery:findCard("christmas photo gallery"),
+    wishes:document.getElementById("wishesWall"),
+    notice:document.getElementById("announcementBox"),
+    profile:document.getElementById("christmasLogin")
+  };
+
+  const cards=document.querySelectorAll(
+    ".card, header, footer, #announcementBox"
+  );
+
+  cards.forEach(c=>{
+    c.classList.add("appPageOff");
+  });
+
+  home.hidden=page!=="home" &&
+    page!=="music" && page!=="countdown";
+
+  back.hidden=!home.hidden;
+
+  const music=document.getElementById("musicPanel");
+
+  if(music){
+    music.style.visibility=
+      page==="music"?"visible":"hidden";
+  }
+
+  if(pages[page]){
+    pages[page].classList.remove("appPageOff");
+  }
+
+  if(page==="profile"){
+    cards.forEach(c=>{
+      const h=c.querySelector("h2,h3");
+      if(h && /admin|manage announcement|total users|registered users/i.test(h.textContent)){
+        c.classList.remove("appPageOff");
+      }
+    });
+  }
+
+  if(page==="notice"){
+    const admin=document.getElementById(
+      "announcementAdmin"
+    );
+    admin?.classList.remove("appPageOff");
+
+    if(!pages.notice || pages.notice.hidden){
+      alert("No announcement yet");
+    }
+  }
+
+  if(page==="countdown"){
+    const diff=Math.max(0,
+      new Date(2026,11,25)-new Date()
+    );
+    const days=Math.floor(diff/86400000);
+    alert(diff>0?
+      days+" days until Christmas 🎄":
+      "Merry Christmas! 🎅");
+  }
+
+  if(!pages[page] &&
+    !["home","music","countdown"].includes(page)){
+    alert("Section not available");
+    appOpen("home");
+    return;
+  }
+
+  window.scrollTo(0,0);
+};
+
+window.addEventListener("load",()=>{
+  appOpen("home");
+});
+
+})();
+</script>
 </body>
 </html>
