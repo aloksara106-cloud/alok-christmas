@@ -1446,7 +1446,7 @@ if("serviceWorker" in navigator){
 .catch(console.error);
 }
 
-let installPrompt=null;
+ let installPrompt=window.alokInstallPrompt;
 const btn=document.getElementById("installAppBtn");
 
 const hero=document.querySelector(".appHero");
