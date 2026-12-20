@@ -1435,7 +1435,12 @@ if(!document.querySelector('link[rel="manifest"]')){
 
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js")
-  .catch(console.error);
+ .then(reg => {
+  alert("Service Worker OK: " + reg.scope);
+})
+.catch(err => {
+  alert("Service Worker Error: " + err.message);
+});
 }
 
 let installPrompt=null;
