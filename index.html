@@ -6,6 +6,14 @@
 <title>Alok Christmas</title>
  <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#08291b">
+ <script>
+window.alokInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  window.alokInstallPrompt = e;
+});
+</script>
 <style>
 *{box-sizing:border-box}
 body{
