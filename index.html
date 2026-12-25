@@ -1779,8 +1779,6 @@ upload.onclick=async()=>{
   }catch(e){
     status.textContent="Upload error: "+e.message;
     alert("Upload error: "+e.message);
-
-  }finally{
     upload.disabled=false;
     input.disabled=false;
   }
